@@ -118,6 +118,30 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.monitor_scheduled_query_rules_alerts : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.monitor_scheduled_query_rules_alerts : (
+        v.authorized_resource_ids == null || (alltrue([for x in v.authorized_resource_ids : can(regex("^(/[^/]+/[^/]+)+$", x))]))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.monitor_scheduled_query_rules_alerts : (
+        alltrue([for x in v.action.action_group : can(regex("^(/[^/]+/[^/]+)+$", x))])
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.monitor_scheduled_query_rules_alerts : (
         v.action.custom_webhook_payload == null || (can(jsondecode(v.action.custom_webhook_payload)))
       )
     ])
@@ -130,6 +154,14 @@ EOT
       )
     ])
     error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.monitor_scheduled_query_rules_alerts : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.data_source_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -161,7 +193,7 @@ EOT
         v.query_type == null || (contains(["ResultCount", "Number"], v.query_type))
       )
     ])
-    error_message = "must be one of: ResultCount, Number"
+    error_message = "must be one of: \"ResultCount\", \"Number\""
   }
   validation {
     condition = alltrue([
@@ -193,7 +225,7 @@ EOT
         v.trigger.metric_trigger == null || (contains(["Consecutive", "Total"], v.trigger.metric_trigger.metric_trigger_type))
       )
     ])
-    error_message = "must be one of: Consecutive, Total"
+    error_message = "must be one of: \"Consecutive\", \"Total\""
   }
   validation {
     condition = alltrue([
@@ -201,7 +233,7 @@ EOT
         v.trigger.metric_trigger == null || (contains(["GreaterThan", "GreaterThanOrEqual", "LessThan", "LessThanOrEqual", "Equal"], v.trigger.metric_trigger.operator))
       )
     ])
-    error_message = "must be one of: GreaterThan, GreaterThanOrEqual, LessThan, LessThanOrEqual, Equal"
+    error_message = "must be one of: \"GreaterThan\", \"GreaterThanOrEqual\", \"LessThan\", \"LessThanOrEqual\", \"Equal\""
   }
   validation {
     condition = alltrue([
@@ -217,7 +249,7 @@ EOT
         contains(["GreaterThan", "GreaterThanOrEqual", "LessThan", "LessThanOrEqual", "Equal"], v.trigger.operator)
       )
     ])
-    error_message = "must be one of: GreaterThan, GreaterThanOrEqual, LessThan, LessThanOrEqual, Equal"
+    error_message = "must be one of: \"GreaterThan\", \"GreaterThanOrEqual\", \"LessThan\", \"LessThanOrEqual\", \"Equal\""
   }
   validation {
     condition = alltrue([
@@ -227,6 +259,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 16 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 9 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
